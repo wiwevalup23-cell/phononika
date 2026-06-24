@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Интерактивный атлас фононов, колебаний кристаллической решётки и решёточной теплоёмкости.">
+  <title>Фононика — колебания и тепло кристаллической решётки</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="progress"><span id="progress-bar"></span></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="8" cy="24" r="4"/><circle cx="24" cy="24" r="4"/><circle cx="40" cy="24" r="4"/>
+        <path d="M12 24c3-12 9-12 12 0s9 12 12 0"/>
+      </svg>
+      <span>Фоно<em>ника</em></span>
+    </a>
+    <nav id="main-nav">
+      <a href="#route">Маршрут</a>
+      <a href="#harmonic">Гармоника</a>
+      <a href="#dispersion">Дисперсия</a>
+      <a href="#branches">Ветви</a>
+      <a href="#phonon">Фонон</a>
+      <a href="#heat">Теплоёмкость</a>
+      <a href="#transport">Перенос</a>
+    </nav>
+    <button class="menu-button" id="menu-button" aria-expanded="false" aria-controls="main-nav"><i></i><i></i><span class="sr-only">Меню</span></button>
+  </header>
+
+  <button class="chapter-button" id="chapter-button" aria-expanded="false" aria-controls="chapter-drawer">
+    <b id="chapter-number">12</b><span>Билет</span>
+  </button>
+  <aside class="chapter-drawer" id="chapter-drawer">
+    <div class="drawer-head"><div><small>ФТТ · раздел II</small><strong>Билеты 12–18</strong></div><button id="chapter-close" aria-label="Закрыть">×</button></div>
+    <nav>
+      <a href="#harmonic" data-chapter="12"><b>12</b><div><strong>Гармоническая цепочка</strong><small>Потенциал · Борн–Карман</small></div></a>
+      <a href="#modes" data-chapter="13"><b>13</b><div><strong>Волновые решения</strong><small>Допустимые q · I зона</small></div></a>
+      <a href="#dispersion" data-chapter="14"><b>14</b><div><strong>Дисперсия</strong><small>Одноатомная цепочка</small></div></a>
+      <a href="#branches" data-chapter="15"><b>15</b><div><strong>Две ветви</strong><small>Акустическая · оптическая</small></div></a>
+      <a href="#phonon" data-chapter="16"><b>16</b><div><strong>Квантование</strong><small>Нормальные моды · фононы</small></div></a>
+      <a href="#heat" data-chapter="17"><b>17</b><div><strong>Теплоёмкость</strong><small>Дюлонг–Пти · Эйнштейн · Дебай</small></div></a>
+      <a href="#transport" data-chapter="18"><b>18</b><div><strong>Ангармонизм</strong><small>Рассеяние · теплопроводность</small></div></a>
+    </nav>
+  </aside>
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <main id="top">
+    <section class="hero dark-section">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="page-shell hero-content">
+        <p class="eyebrow lime">ФТТ · колебания решётки</p>
+        <h1>Тепло — это<br><span>движение мод</span></h1>
+        <p class="hero-lead">
+          Атомы не колеблются поодиночке. Кристалл звучит целиком: допустимые волны
+          становятся нормальными модами, их кванты — фононами, а их статистика — теплоёмкостью.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-button" href="#route">Начать с интуиции <span>↓</span></a>
+          <p><b>7</b> билетов · <b>11</b> интерактивных моделей</p>
+        </div>
+        <div class="hero-formula">
+          <small>Одна мода кристалла</small>
+          \[E_q=\hbar\omega_q\left(n_q+\frac12\right)\]
+        </div>
+      </div>
+      <div class="hero-caption"><span>атомы</span><i>→</i><span>моды</span><i>→</i><span>фононы</span><i>→</i><span>тепло</span></div>
+    </section>
+
+    <section id="route" class="section route-section">
+      <div class="page-shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">Карта понимания</p><h2>Семь билетов —<br>один переход масштаба</h2></div>
+          <p>Мы последовательно меняем язык описания, но не физическую систему: от смещений отдельных атомов до газа квазичастиц.</p>
+        </div>
+        <div class="scale-route">
+          <a href="#harmonic"><span>12</span><small>Локально</small><h3>Потенциал и пружина</h3><p>Почему малая деформация почти гармонична.</p></a>
+          <i>→</i>
+          <a href="#modes"><span>13</span><small>Коллективно</small><h3>Бегущая волна</h3><p>Какие длины волн помещаются в кристалле.</p></a>
+          <i>→</i>
+          <a href="#dispersion"><span>14–15</span><small>Спектр</small><h3>Ветви \(\omega(q)\)</h3><p>Как частота зависит от масштаба волны.</p></a>
+          <i>→</i>
+          <a href="#phonon"><span>16</span><small>Квантово</small><h3>Фонон</h3><p>Квант одной нормальной моды.</p></a>
+          <i>→</i>
+          <a href="#heat"><span>17–18</span><small>Термодинамика</small><h3>\(C_V\) и \(\lambda\)</h3><p>Сколько мод возбуждается и как они несут тепло.</p></a>
+        </div>
+        <div class="core-idea">
+          <span>Главная идея</span>
+          <p>Температура не заставляет каждый атом «дрожать сильнее» независимо. Она меняет среднее число фононов в каждой разрешённой моде.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="harmonic" class="section harmonic-section chapter-section" data-chapter="12">
+      <div class="page-shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">Билет 12 · Гармоническое приближение</p><h2>Вблизи минимума<br>любой потенциал — парабола</h2></div>
+          <p>Равновесие — минимум \(U(r)\). Линейный член разложения исчезает, а квадратичный превращает связь между атомами в идеальную пружину.</p>
+        </div>
+
+        <div class="potential-lab lab-card">
+          <div class="potential-stage"><canvas id="potential-canvas"></canvas><div class="potential-label" id="potential-label">малые колебания</div></div>
+          <div class="lab-panel">
+            <p class="lab-kicker">Исследуйте приближение</p>
+            <h3>Отодвиньте атом от \(r_0\)</h3>
+            <label class="range-row"><span>смещение \(u\)</span><input id="u-range" type="range" min="-1.2" max="1.8" value=".45" step=".01"><output id="u-output">0.45</output></label>
+            <label class="switch-row"><span>Показать реальный потенциал</span><input id="real-potential" type="checkbox" checked><i></i></label>
+            <div class="force-readout"><small>возвращающая сила</small><strong id="force-output">\(F=-\beta u\)</strong></div>
+            <p>Чем больше кривизна минимума \(\beta=U''(r_0)\), тем «жёстче» связь и выше частоты колебаний.</p>
+          </div>
+        </div>
+
+        <div class="definitions three">
+          <article><span>Определение</span><h3>Положение равновесия</h3><p>Точка \(r_0\), где \(U'(r_0)=0\) и сила \(F=-dU/dr\) равна нулю.</p></article>
+          <article><span>Приближение</span><h3>Гармонизм</h3><p>Сохранение только квадратичного члена: \(U=U_0+\tfrac12\beta u^2\), поэтому \(F=-\beta u\).</p></article>
+          <article><span>Граница модели</span><h3>Малые смещения</h3><p>Кубические и высшие члены малы лишь пока атом остаётся близко к минимуму потенциала.</p></article>
+        </div>
+
+        <details class="theory-toggle">
+          <summary><span>Вывод</span><strong>Разложение потенциальной энергии в ряд Тейлора</strong><i>+</i></summary>
+          <div class="theory-content">
+            <p>Пусть \(u=r-r_0\). Около равновесия:</p>
+            \[
+              U(r)=U(r_0)+U'(r_0)u+\frac12U''(r_0)u^2+\frac16U'''(r_0)u^3+\ldots
+            \]
+            <p>Первый порядок исчезает, потому что \(U'(r_0)=0\). Если оставить второй порядок, разные нормальные моды не взаимодействуют. Это фундаментальная цена простоты гармонической модели.</p>
+          </div>
+        </details>
+
+        <div class="born-karman">
+          <div>
+            <p class="eyebrow">Условия Борна–Кармана</p>
+            <h3>Убираем края, замыкая цепочку в кольцо</h3>
+            <p>Физический кристалл конечен, но его объёмные свойства не должны зависеть от неудобных концов модели. Поэтому требуют \(u_{n+N}=u_n\).</p>
+          </div>
+          <canvas id="ring-canvas"></canvas>
+          <div class="born-equation">\[u_{n+N}=u_n,\qquad L=Na\]</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes" class="section modes-section chapter-section dark-section" data-chapter="13">
+      <div class="page-shell">
+        <div class="section-heading light-heading">
+          <div><p class="eyebrow lime">Билет 13 · Допустимые волны</p><h2>Кольцо пропускает<br>только целое число волн</h2></div>
+          <p>Волна после обхода цепочки должна вернуться с той же фазой. Это превращает непрерывный \(q\) в дискретный набор.</p>
+        </div>
+
+        <div class="mode-lab">
+          <div class="chain-stage"><canvas id="mode-canvas"></canvas><div class="mode-tags"><span>смещение \(u_n\)</span><span>равновесие \(R_n=na\)</span></div></div>
+          <div class="mode-panel">
+            <p class="lab-kicker lime">Выберите нормальную волну</p>
+            <label class="range-row dark-range"><span>номер \(j\)</span><input id="j-range" type="range" min="-8" max="8" value="3" step="1"><output id="j-output">3</output></label>
+            <label class="range-row dark-range"><span>число атомов \(N\)</span><input id="n-range" type="range" min="12" max="36" value="24" step="2"><output id="n-output">24</output></label>
+            <div class="mode-equation" id="mode-equation">\[q_j=\frac{2\pi j}{Na}\]</div>
+            <div class="mode-facts"><div><small>шаг по q</small><strong>\(2\pi/L\)</strong></div><div><small>число разных q</small><strong>\(N\)</strong></div></div>
+          </div>
+        </div>
+
+        <div class="zone-explainer">
+          <div><p class="eyebrow lime">Почему одна зона достаточна</p><h3>Решётка видит фазу только в узлах</h3><p>Волны \(q\) и \(q+G\) дают одинаковые смещения на всех \(R_n=na\), потому что \(e^{-iGna}=1\).</p></div>
+          <canvas id="alias-canvas"></canvas>
+          <div class="zone-formulas">
+            \[q'\!=q+\frac{2\pi}{a}s\]
+            \[-\frac{\pi}{a}<q\le\frac{\pi}{a}\]
+          </div>
+        </div>
+
+        <details class="theory-toggle dark-toggle">
+          <summary><span>Вывод</span><strong>Квантование волнового вектора</strong><i>+</i></summary>
+          <div class="theory-content">
+            \[
+              u_n=u_{0q}e^{i(\omega_qt-qR_n)},\qquad
+              u_{n+N}=u_n\Rightarrow e^{-iqNa}=1
+            \]
+            <p>Значит, \(qNa=2\pi j\), то есть \(q_j=2\pi j/L\). В первой зоне помещается ровно \(N\) значений — столько же, сколько степеней свободы у одноатомной цепочки.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="dispersion" class="section dispersion-section chapter-section" data-chapter="14">
+      <div class="page-shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">Билет 14 · Одноатомная цепочка</p><h2>Дисперсия связывает<br>пространство и время</h2></div>
+          <p>\(q\) говорит, как быстро меняется фаза в пространстве; \(\omega\) — как быстро она меняется во времени. Их связь задаёт динамика решётки.</p>
+        </div>
+
+        <div class="dispersion-lab lab-card">
+          <div class="dispersion-chart"><canvas id="dispersion-canvas"></canvas></div>
+          <div class="lab-panel">
+            <p class="lab-kicker">Точка на ветви</p>
+            <label class="range-row"><span>\(qa/\pi\)</span><input id="q-range" type="range" min="-1" max="1" value=".35" step=".01"><output id="q-output">0.35</output></label>
+            <label class="range-row"><span>жёсткость \(K\)</span><input id="k-range" type="range" min=".4" max="2.2" value="1" step=".05"><output id="k-output">1.00</output></label>
+            <label class="range-row"><span>масса \(m\)</span><input id="mass-range" type="range" min=".5" max="2.5" value="1" step=".05"><output id="mass-output">1.00</output></label>
+            <div class="frequency-card"><small>частота выбранной моды</small><strong id="omega-output">ω = 1.05</strong></div>
+            <div class="velocity-pair"><div><small>фазовая</small><b>\(v_\varphi=\omega/q\)</b></div><div><small>групповая</small><b>\(v_g=d\omega/dq\)</b></div></div>
+          </div>
+          <div class="phase-chain"><canvas id="phase-canvas"></canvas><p id="phase-caption">Соседи колеблются почти в фазе.</p></div>
+        </div>
+
+        <div class="limit-cards">
+          <article><span>\(q\to0\)</span><h3>Звуковой предел</h3><p>\(\sin(qa/2)\approx qa/2\), поэтому \(\omega\approx v_s|q|\). Решётка выглядит сплошной средой.</p></article>
+          <article><span>\(q=\pi/a\)</span><h3>Граница зоны</h3><p>Соседние атомы движутся в противофазе, групповая скорость равна нулю: возникает стоячая волна.</p></article>
+          <article><span>\(q\sim q+\tfrac{2\pi}{a}\)</span><h3>Периодичность</h3><p>В расширенной схеме ветвь повторяется с периодом обратной решётки.</p></article>
+        </div>
+
+        <details class="theory-toggle">
+          <summary><span>Вывод</span><strong>Дисперсия ближайших соседей</strong><i>+</i></summary>
+          <div class="theory-content">
+            <p>Уравнение движения атома:</p>
+            \[
+              m\ddot u_n=K(u_{n+1}+u_{n-1}-2u_n).
+            \]
+            <p>Подстановка бегущей волны даёт</p>
+            \[
+              \omega^2(q)=\frac{4K}{m}\sin^2\frac{qa}{2},
+              \qquad \omega(q)=2\sqrt{\frac Km}\left|\sin\frac{qa}{2}\right|.
+            \]
+            <p>В конспекте коэффициент обозначен через \(c_0\); различие — только в соглашении о силовой постоянной.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="branches" class="section branches-section chapter-section dark-section" data-chapter="15">
+      <div class="page-shell">
+        <div class="section-heading light-heading">
+          <div><p class="eyebrow lime">Билет 15 · Двухатомная цепочка</p><h2>Два атома в ячейке —<br>два способа двигаться</h2></div>
+          <p>Ячейка может перемещаться как целое или менять внутреннюю конфигурацию. Так возникают акустическая и оптическая ветви.</p>
+        </div>
+
+        <div class="branches-lab">
+          <div class="branch-chart"><canvas id="branches-canvas"></canvas></div>
+          <div class="branch-controls">
+            <p class="lab-kicker lime">Массы определяют разрыв</p>
+            <label class="range-row dark-range"><span>лёгкая \(M_1\)</span><input id="m1-range" type="range" min=".4" max="1.5" value=".7" step=".05"><output id="m1-output">0.70</output></label>
+            <label class="range-row dark-range"><span>тяжёлая \(M_2\)</span><input id="m2-range" type="range" min=".7" max="3" value="1.8" step=".05"><output id="m2-output">1.80</output></label>
+            <label class="range-row dark-range"><span>\(qa/\pi\)</span><input id="branch-q-range" type="range" min="-.5" max=".5" value="0" step=".01"><output id="branch-q-output">0.00</output></label>
+            <div class="gap-card"><small>запрещённый интервал на границе</small><strong id="gap-output">Δω = 0.63</strong></div>
+          </div>
+          <div class="polarization">
+            <div><span class="branch-badge acoustic">AC</span><canvas id="acoustic-canvas"></canvas><h3>Акустическая</h3><p>Атомы ячейки движутся почти в фазе; при \(q\to0\), \(\omega\to0\).</p></div>
+            <div><span class="branch-badge optical">OP</span><canvas id="optical-canvas"></canvas><h3>Оптическая</h3><p>Подрешётки движутся навстречу; при \(q=0\) частота конечна.</p></div>
+          </div>
+        </div>
+
+        <div class="branch-count">
+          <div><small>Если в примитивной ячейке</small><strong>\(p\) атомов</strong></div>
+          <span>→</span><div><small>всего ветвей</small><strong>\(3p\)</strong></div>
+          <span>=</span><div><small>акустических</small><strong>3</strong></div>
+          <span>+</span><div><small>оптических</small><strong>\(3p-3\)</strong></div>
+        </div>
+
+        <details class="theory-toggle dark-toggle">
+          <summary><span>Вывод</span><strong>Динамическая матрица двухатомной цепочки</strong><i>+</i></summary>
+          <div class="theory-content">
+            \[
+              \begin{pmatrix}
+              2K-M_1\omega^2&-2K\cos qa\\
+              -2K\cos qa&2K-M_2\omega^2
+              \end{pmatrix}
+              \binom{u_0}{v_0}=0.
+            \]
+            <p>Ненулевые амплитуды возможны при нулевом определителе:</p>
+            \[
+              \omega_\pm^2(q)=\frac{K}{M_1M_2}\!\left[M_1+M_2
+              \pm\sqrt{(M_1+M_2)^2-4M_1M_2\sin^2qa}\right].
+            \]
+            <p>Знак «−» даёт акустическую ветвь, знак «+» — оптическую. При \(M_1=M_2\) разрыв на границе исчезает: это одна сложенная ветвь одноатомной цепочки.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="phonon" class="section phonon-section chapter-section" data-chapter="16">
+      <div class="page-shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">Билет 16 · Нормальные координаты и фононы</p><h2>Квант принадлежит<br>не атому, а моде</h2></div>
+          <p>Переход к нормальным координатам — это дискретное преобразование Фурье: связанная система атомов распадается на независимые осцилляторы.</p>
+        </div>
+
+        <div class="fourier-lab lab-card">
+          <div class="atoms-view"><p class="lab-kicker">Координаты атомов \(u_n\)</p><canvas id="fourier-atoms-canvas"></canvas></div>
+          <div class="fourier-arrow"><span>Фурье</span><b>⇄</b></div>
+          <div class="modes-view"><p class="lab-kicker">Нормальные координаты \(A_q\)</p><canvas id="fourier-modes-canvas"></canvas></div>
+          <div class="fourier-controls">
+            <button class="active" data-wave-mix="one">одна мода</button><button data-wave-mix="three">три моды</button><button data-wave-mix="packet">пакет</button>
+          </div>
+        </div>
+
+        <div class="quantum-transition">
+          <div class="oscillator-energy">
+            <p class="eyebrow lime">Лестница одной моды</p>
+            <canvas id="ladder-canvas"></canvas>
+          </div>
+          <div class="quantum-copy">
+            <p class="lab-kicker lime">Вторичное квантование</p>
+            <h3>Каждый шаг вверх добавляет один фонон</h3>
+            \[\hat H=\sum_q\hbar\omega_q\left(\hat b_q^\dagger\hat b_q+\frac12\right)\]
+            <div class="phonon-counter">
+              <button id="phonon-minus">−</button><strong id="phonon-count">n = 2</strong><button id="phonon-plus">+</button>
+            </div>
+            <div class="phonon-properties">
+              <span><small>энергия</small>\(\hbar\omega_q\)</span>
+              <span><small>квазиимпульс</small>\(\hbar q\)</span>
+              <span><small>статистика</small>Бозе–Эйнштейна</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="definitions four">
+          <article><span>Координата</span><h3>Нормальная мода</h3><p>Коллективное движение, при котором все атомы колеблются с одной \(\omega_q\) и фиксированными отношениями фаз.</p></article>
+          <article><span>Преобразование</span><h3>\(A_q\)</h3><p>Коэффициент Фурье смещений: \(u_n=N^{-1/2}\sum_q A_qe^{iqR_n}\).</p></article>
+          <article><span>Квазичастица</span><h3>Фонон</h3><p>Квант нормальной моды решётки, а не маленькая частица, летящая между атомами.</p></article>
+          <article><span>Даже при 0 K</span><h3>Нулевая энергия</h3><p>Каждая мода сохраняет \(\tfrac12\hbar\omega_q\) из-за принципа неопределённости.</p></article>
+        </div>
+
+        <details class="theory-toggle">
+          <summary><span>Вывод</span><strong>Почему нормальные моды независимы</strong><i>+</i></summary>
+          <div class="theory-content">
+            \[
+              u_n=\frac1{\sqrt N}\sum_qA_qe^{iqR_n},\qquad
+              \frac1N\sum_ne^{i(q-q')R_n}=\delta_{qq'}.
+            \]
+            <p>Ортогональность плоских волн уничтожает смешанные члены \(q\ne q'\), и энергия становится суммой независимых осцилляторов:</p>
+            \[
+              H=\sum_q\left(\frac{|P_q|^2}{2m}+\frac{m\omega_q^2|A_q|^2}{2}\right).
+            \]
+            <p>Квантование каждого осциллятора независимо и создаёт операторы \(\hat b_q^\dagger,\hat b_q\).</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="heat" class="section heat-section chapter-section dark-section" data-chapter="17">
+      <div class="page-shell">
+        <div class="section-heading light-heading">
+          <div><p class="eyebrow lime">Билет 17 · Теплоёмкость решётки</p><h2>Теплоёмкость считает,<br>сколько мод проснулось</h2></div>
+          <p>Высокочастотную моду трудно возбудить, если \(k_BT\ll\hbar\omega\). Поэтому при охлаждении степени свободы «замерзают» квантово.</p>
+        </div>
+
+        <div class="heat-lab">
+          <div class="heat-chart"><canvas id="heat-canvas"></canvas><div class="heat-legend"><span class="legend-classical">Дюлонг–Пти</span><span class="legend-einstein">Эйнштейн</span><span class="legend-debye">Дебай</span></div></div>
+          <div class="heat-controls">
+            <p class="lab-kicker lime">Сравните модели</p>
+            <label class="range-row dark-range"><span>\(\Theta_E\)</span><input id="theta-e-range" type="range" min="100" max="700" value="340" step="10"><output id="theta-e-output">340 K</output></label>
+            <label class="range-row dark-range"><span>\(\Theta_D\)</span><input id="theta-d-range" type="range" min="100" max="700" value="420" step="10"><output id="theta-d-output">420 K</output></label>
+            <label class="range-row dark-range"><span>температура \(T\)</span><input id="temp-range" type="range" min="2" max="800" value="120" step="2"><output id="temp-output">120 K</output></label>
+            <div class="cv-readouts"><div><small>Эйнштейн</small><strong id="cv-e-output">0.00 R</strong></div><div><small>Дебай</small><strong id="cv-d-output">0.00 R</strong></div></div>
+          </div>
+        </div>
+
+        <div class="model-comparison">
+          <article class="model-classical"><span>Классика</span><h3>Дюлонг–Пти</h3><strong>\(C_V=3R\)</strong><p>Равнораспределение энергии. Верно только когда почти все моды возбуждены.</p><small>Не знает о квантовом замерзании.</small></article>
+          <article class="model-einstein"><span>Одна частота</span><h3>Эйнштейн</h3><strong>\(3N\) одинаковых \(\omega_E\)</strong><p>Даёт \(C_V\to0\), но при низких \(T\) убывает слишком быстро: экспоненциально.</p><small>Хорошая первая квантовая модель.</small></article>
+          <article class="model-debye"><span>Спектр частот</span><h3>Дебай</h3><strong>\(g(\omega)\propto\omega^2\)</strong><p>Учитывает длинноволновые акустические моды и правильно даёт \(C_V\propto T^3\).</p><small>Непрерывная упругая среда.</small></article>
+        </div>
+
+        <div class="dos-lab">
+          <div class="dos-copy"><p class="eyebrow lime">Плотность состояний</p><h3>Дебай заменяет реальную зону сферой</h3><p>Число мод в оболочке \(q\dots q+dq\) растёт как площадь сферы \(4\pi q^2\). При \(\omega=vq\) это даёт \(g(\omega)\propto\omega^2\).</p></div>
+          <canvas id="dos-canvas"></canvas>
+          <div class="dos-count"><span>площадь под \(g(\omega)\)</span><strong>\(\int_0^{\omega_D}g(\omega)d\omega=3N\)</strong></div>
+        </div>
+
+        <details class="theory-toggle dark-toggle">
+          <summary><span>Формулы</span><strong>Эйнштейн и его пределы</strong><i>+</i></summary>
+          <div class="theory-content">
+            \[
+              C_V^{E}=3Nk_B\left(\frac{\Theta_E}{T}\right)^2
+              \frac{e^{\Theta_E/T}}{(e^{\Theta_E/T}-1)^2}.
+            \]
+            <p>При \(T\gg\Theta_E\): \(C_V\to3Nk_B\). При \(T\ll\Theta_E\): \(C_V\sim(\Theta_E/T)^2e^{-\Theta_E/T}\).</p>
+          </div>
+        </details>
+        <details class="theory-toggle dark-toggle">
+          <summary><span>Вывод</span><strong>Формула Дебая и закон \(T^3\)</strong><i>+</i></summary>
+          <div class="theory-content">
+            \[
+              q_D=\left(\frac{6\pi^2N}{V}\right)^{1/3},\quad
+              \omega_D=vq_D,\quad \Theta_D=\frac{\hbar\omega_D}{k_B}.
+            \]
+            \[
+              C_V^{D}=9Nk_B\left(\frac{T}{\Theta_D}\right)^3
+              \int_0^{\Theta_D/T}\frac{x^4e^x}{(e^x-1)^2}\,dx.
+            \]
+            <p>При \(T\ll\Theta_D\) верхний предел можно заменить бесконечностью:</p>
+            \[
+              C_V=\frac{12\pi^4}{5}Nk_B\left(\frac{T}{\Theta_D}\right)^3.
+            \]
+            <p>Физически закон \(T^3\) возникает из двух факторов: \(g(\omega)\sim\omega^2\) и теплового окна \(\hbar\omega\lesssim k_BT\), то есть \(\omega\lesssim T\).</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="transport" class="section transport-section chapter-section" data-chapter="18">
+      <div class="page-shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">Билет 18 · Ангармонизм и перенос тепла</p><h2>Чтобы тепло текло<br>конечно, фононы должны сталкиваться</h2></div>
+          <p>В строго гармоническом кристалле моды независимы и не рассеиваются друг на друге. Конечная теплопроводность и тепловое расширение появляются только из ангармонизма.</p>
+        </div>
+
+        <div class="anharmonic-lab lab-card">
+          <div class="anharmonic-stage"><canvas id="anharmonic-canvas"></canvas></div>
+          <div class="lab-panel">
+            <p class="lab-kicker">Нарушьте симметрию параболы</p>
+            <label class="range-row"><span>кубический член</span><input id="cubic-range" type="range" min="0" max=".25" value=".12" step=".01"><output id="cubic-output">0.12</output></label>
+            <label class="range-row"><span>амплитуда / T</span><input id="amplitude-range" type="range" min=".2" max="1.5" value=".8" step=".02"><output id="amplitude-output">0.80</output></label>
+            <div class="expansion-readout"><small>среднее положение</small><strong id="mean-position">〈u〉 = +0.08</strong></div>
+            <p>В асимметричной яме атом проводит больше времени со стороны больших расстояний — средний период решётки растёт.</p>
+          </div>
+        </div>
+
+        <div class="scattering-lab">
+          <div class="scattering-copy">
+            <p class="eyebrow lime">Трёхфононные процессы</p>
+            <h3>Кубический член связывает три моды</h3>
+            <div class="process-tabs"><button class="active" data-process="normal">N-процесс</button><button data-process="umklapp">U-процесс</button><button data-process="decay">Распад</button></div>
+            <p id="process-description">Нормальный процесс сохраняет суммарный квазиимпульс внутри первой зоны и сам по себе слабо тормозит тепловой поток.</p>
+          </div>
+          <canvas id="scattering-canvas"></canvas>
+          <div class="process-equation" id="process-equation">\[\mathbf q_1+\mathbf q_2=\mathbf q_3,\qquad \omega_1+\omega_2=\omega_3\]</div>
+        </div>
+
+        <div class="conductivity-block">
+          <div class="conductivity-chart"><canvas id="conductivity-canvas"></canvas></div>
+          <div class="conductivity-copy">
+            <p class="eyebrow">Фононная теплопроводность</p>
+            <h3>Теплоёмкость × скорость × пробег</h3>
+            \[\lambda_{\rm ph}=\frac13 C_Vv\ell=\frac13C_Vv^2\tau\]
+            <ul>
+              <li><b>Низкие \(T\):</b> \(C_V\propto T^3\), границы задают почти постоянный \(\ell\), поэтому \(\lambda\propto T^3\).</li>
+              <li><b>Около максимума:</b> мод много, но рассеяние ещё не слишком сильное.</li>
+              <li><b>Высокие \(T\):</b> \(C_V\approx3Nk_B\), U-процессы сокращают \(\tau\), поэтому \(\lambda\) падает.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="gruneisen-card">
+          <div><p class="eyebrow lime">Константа Грюнайзена</p><h3>Частота чувствует объём</h3></div>
+          <div>\[\gamma=-\frac{d\ln\omega}{d\ln V}\]</div>
+          <p>Обычно при расширении связь становится мягче и частоты уменьшаются, поэтому \(\gamma>0\). Это мост между микроскопическим спектром и макроскопическим расширением.</p>
+        </div>
+
+        <details class="theory-toggle">
+          <summary><span>Вывод</span><strong>Кинетическая формула теплопроводности</strong><i>+</i></summary>
+          <div class="theory-content">
+            <p>Неравновесная поправка к распределению в приближении времени релаксации:</p>
+            \[
+              \delta n_{qs}=-\tau_{qs}(\mathbf v_{qs}\cdot\nabla T)
+              \frac{\partial n^0_{qs}}{\partial T}.
+            \]
+            <p>Подстановка в поток энергии и изотропное усреднение \(\langle v_iv_j\rangle=\tfrac13v^2\delta_{ij}\) дают</p>
+            \[
+              \lambda_{\rm ph}=\frac1{3V}\sum_{qs}C_{qs}v_{qs}^2\tau_{qs}.
+            \]
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section synthesis dark-section">
+      <div class="page-shell">
+        <p class="eyebrow lime">Собираем теорию</p>
+        <h2>Один кристалл.<br>Пять языков описания.</h2>
+        <div class="language-chain">
+          <div><span>1</span><strong>Смещения \(u_n\)</strong><p>Что делает каждый атом</p></div><i>→</i>
+          <div><span>2</span><strong>Моды \(A_q\)</strong><p>Независимые коллективные движения</p></div><i>→</i>
+          <div><span>3</span><strong>Фононы \(n_q\)</strong><p>Кванты энергии мод</p></div><i>→</i>
+          <div><span>4</span><strong>Статистика</strong><p>Какие моды населены при T</p></div><i>→</i>
+          <div><span>5</span><strong>\(C_V,\lambda,\alpha\)</strong><p>Макроскопические свойства</p></div>
+        </div>
+        <div class="quiz">
+          <div><p class="eyebrow lime">Проверьте понимание</p><h3 id="quiz-question">Почему акустическая ветвь начинается с нуля?</h3></div>
+          <div id="quiz-options" class="quiz-options"></div>
+          <p id="quiz-feedback">Выберите ответ — затем объясним физику.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="page-shell">
+      <a class="brand" href="#top"><svg viewBox="0 0 48 48"><circle cx="8" cy="24" r="4"/><circle cx="24" cy="24" r="4"/><circle cx="40" cy="24" r="4"/><path d="M12 24c3-12 9-12 12 0s9 12 12 0"/></svg><span>Фоно<em>ника</em></span></a>
+      <p>Интерактивный атлас по билетам 12–18 курса ФТТ · формулы отрисованы локальным KaTeX</p>
+      <a href="#top">Наверх ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
